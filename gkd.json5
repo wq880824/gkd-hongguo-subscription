@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v7 (恢复 v5 的可用选择器写法；单条规则 + actionMaximum 1)
+// 红果短剧广告规则 GKD 订阅 v8 (单条规则 + 5秒冷却，替代 actionMaximum)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 7,
+  "version": 8,
   "author": "baidu0013",
   "supportUri": "https://github.com/baidu0013/hongguo-short-drama-gkd",
   "apps": [
@@ -121,9 +121,9 @@
         {
           "key": 5,
           "name": "功能类-短剧页广告上滑持续重试",
-          "desc": "看到[进入小游戏]按钮或“上滑继续观看短剧”提示时上滑；同屏最多一次，界面切走后重置",
+          "desc": "看到[进入小游戏]按钮或“上滑继续观看短剧”提示时上滑；5秒内只滑一次，防止多滑一集",
           "actionDelay": 1000,
-          "actionCd": 1000,
+          "actionCd": 5000,
           "fastQuery": true,
           "rules": [
             {
@@ -139,8 +139,6 @@
                 },
                 "duration": 200
               },
-              "actionMaximum": 1,
-              "resetMatch": "match",
               "matches": [
                 "[text=\"进入小游戏\" || text*=\"上滑继续\" || desc*=\"上滑继续\" || text*=\"继续观看短剧\"][visibleToUser=true]"
               ]
