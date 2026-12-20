@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v2 (去掉短剧上滑的 Activity 限定，text/desc 均可匹配)
+// 红果短剧广告规则 GKD 订阅 v3 (修复短剧上滑规则的选择器语法)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 2,
+  "version": 3,
   "author": "baidu0013",
   "supportUri": "https://github.com/baidu0013/hongguo-short-drama-gkd",
   "apps": [
@@ -140,7 +140,7 @@
                 "duration": 200
               },
               "matches": [
-                "[text^=\"上滑继续\"][visibleToUser=true] || [desc^=\"上滑继续\"][visibleToUser=true]"
+                "[text^=\"上滑继续\" || desc^=\"上滑继续\"][visibleToUser=true]"
               ]
             }
           ]
