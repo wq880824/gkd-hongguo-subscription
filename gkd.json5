@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v9 (匹配 点击进入游戏/上滑继续看短剧)
+// 红果短剧广告规则 GKD 订阅 v10 (兼容文字提示广告与无文字试玩广告 TextureView)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 9,
+  "version": 10,
   "author": "baidu0013",
   "supportUri": "https://github.com/baidu0013/hongguo-short-drama-gkd",
   "apps": [
@@ -121,7 +121,7 @@
         {
           "key": 5,
           "name": "功能类-短剧页广告上滑持续重试",
-          "desc": "看到[进入小游戏]/[点击进入游戏]按钮或“上滑继续看短剧”提示时上滑；5秒内只滑一次，防止多滑一集",
+          "desc": "看到[进入小游戏]按钮、“上滑继续观看短剧”提示，或全屏试玩广告的 TextureView 节点时上滑；每5秒重试，界面切走后重置",
           "actionDelay": 1000,
           "actionCd": 5000,
           "fastQuery": true,
@@ -141,6 +141,23 @@
               },
               "matches": [
                 "[text*=\"进入游戏\" || text*=\"上滑继续\" || desc*=\"上滑继续\" || text*=\"继续看短剧\" || text*=\"继续观看短剧\"][visibleToUser=true]"
+              ]
+            },
+            {
+              "action": "swipe",
+              "swipeArg": {
+                "start": {
+                  "x": "screenWidth/2",
+                  "y": "screenHeight * 0.7"
+                },
+                "end": {
+                  "x": "screenWidth/2",
+                  "y": "screenHeight * 0.3"
+                },
+                "duration": 200
+              },
+              "matches": [
+                "TextureView[visibleToUser=true][left=0][top=472][right=2248][bottom=1736][width=2248][height=1264]"
               ]
             }
           ]
