@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v14 (滑动起点避开CTA卡片+forcedTime轮询触发)
+// 红果短剧广告规则 GKD 订阅 v15 (关fastQuery保TextureView/desc选择器+forcedTime改1小时窗口+起点移出广告覆盖层)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 14,
+  "version": 15,
   "author": "wq880824",
   "supportUri": "https://github.com/wq880824/gkd-hongguo-subscription",
   "apps": [
@@ -121,22 +121,22 @@
         {
           "key": 5,
           "name": "功能类-短剧页广告上滑单次触发",
-          "desc": "v14: 新快照证实desc=广告与上滑继续观看短剧(aqt)均可见、排除项h82/apf不可见，匹配无问题；漏滑主因是滑动起点0.88落在底部CTA卡片(1703-2197/2480)内被广告触摸层吞掉，且无障碍事件不触发时要等触碰才评估。起点改0.62避开卡片/浮窗，加forcedTime=1000轮询。v13: 快照证实游戏广告文案全在TextureView内绘制、无text/desc节点，新增全屏TextureView(top=0,height>1800)匹配并排除正常剧集UI(h82/apf可见)防误滑；三条规则合并为单规则anyMatches防多规则同时命中双滑；actionCd 1200->3000防翻页过渡期二次触发，触碰屏幕唤醒重评估也不再连滑",
+          "desc": "v15: 狙击游戏广告快照(339节点)可见层无text/desc/aqt,仅全屏TextureView(0,0,2248,2208)可匹配,h82/apf不可见排除不误伤;v14漏滑三因:1)fastQuery=true时首条件须id/vid/text,TextureView与desc=广告选择器不符合快速查询而漏检,改fastQuery=false全量遍历;2)forcedTime是强制匹配窗口时长非轮询间隔,1000仅1秒,改3600000(1小时);3)起点0.62(1538)落在广告空覆盖层ViewGroup(0,1298,2248,2208)内被互动广告吞手势,起点改0.45(1116)覆盖层上方,终点0.12。保留单规则anyMatches+actionCd3000防双滑",
           "actionDelay": 500,
           "actionCd": 3000,
-          "fastQuery": true,
+          "fastQuery": false,
           "rules": [
             {
               "action": "swipe",
-              "forcedTime": 1000,
+              "forcedTime": 3600000,
               "swipeArg": {
                 "start": {
                   "x": "screenWidth/2",
-                  "y": "screenHeight * 0.62"
+                  "y": "screenHeight * 0.45"
                 },
                 "end": {
                   "x": "screenWidth/2",
-                  "y": "screenHeight * 0.28"
+                  "y": "screenHeight * 0.12"
                 },
                 "duration": 300
               },
