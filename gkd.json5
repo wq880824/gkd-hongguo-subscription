@@ -1,10 +1,10 @@
-// 红果短剧广告规则 GKD 订阅 v11 (从底部提示区起滑；兼容可点击广告页与无文字试玩广告)
+// 红果短剧广告规则 GKD 订阅 v12 (扩文案覆盖+desc广告标识+提速重试+实验组默认关)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 11,
-  "author": "baidu0013",
-  "supportUri": "https://github.com/baidu0013/hongguo-short-drama-gkd",
+  "version": 12,
+  "author": "wq880824",
+  "supportUri": "https://github.com/wq880824/gkd-hongguo-subscription",
   "apps": [
     {
       "id": "com.phoenix.read",
@@ -121,9 +121,9 @@
         {
           "key": 5,
           "name": "功能类-短剧页广告上滑持续重试",
-          "desc": "看到[进入小游戏]按钮、[立即下载]/[点击重播]等可点击广告，或“上滑继续观看短剧”提示时，从底部提示区域上滑；每2秒重试，界面切走后重置；同时保留全屏试玩广告 TextureView 规则",
-          "actionDelay": 1000,
-          "actionCd": 2000,
+          "desc": "v12: 扩覆盖进入小游戏/立即下载/立即打开/点击重播/向上滑动等文案与desc=广告标识，0.4秒后上滑、1.2秒重试，起滑点0.88避开手势条；保留TextureView规则",
+          "actionDelay": 400,
+          "actionCd": 1200,
           "fastQuery": true,
           "rules": [
             {
@@ -131,16 +131,36 @@
               "swipeArg": {
                 "start": {
                   "x": "screenWidth/2",
-                  "y": "screenHeight * 0.95"
+                  "y": "screenHeight * 0.88"
                 },
                 "end": {
                   "x": "screenWidth/2",
-                  "y": "screenHeight * 0.35"
+                  "y": "screenHeight * 0.30"
                 },
-                "duration": 250
+                "duration": 300
               },
               "matches": [
-                "[text*=\"进入游戏\" || text*=\"上滑继续\" || desc*=\"上滑继续\" || text*=\"继续看短剧\" || text*=\"继续观看短剧\"][visibleToUser=true]"
+                "[text*=\"进入小游戏\" || text*=\"进入游戏\" || desc*=\"进入小游戏\" || text*=\"立即下载\" || text*=\"点击下载\" || text*=\"免费下载\" || text*=\"立即打开\" || text*=\"打开应用\" || text*=\"立即体验\" || text*=\"点击重播\" || text*=\"上滑继续\" || desc*=\"上滑继续\" || text*=\"向上滑动\" || desc*=\"向上滑动\" || text*=\"滑动继续\" || text*=\"继续看短剧\" || text*=\"继续观看短剧\" || desc*=\"继续观看短剧\"][visibleToUser=true]"
+              ]
+            },
+            {
+              "action": "swipe",
+              "activityIds": [
+                "com.dragon.read.component.shortvideo.impl.ShortSeriesActivity"
+              ],
+              "swipeArg": {
+                "start": {
+                  "x": "screenWidth/2",
+                  "y": "screenHeight * 0.88"
+                },
+                "end": {
+                  "x": "screenWidth/2",
+                  "y": "screenHeight * 0.30"
+                },
+                "duration": 300
+              },
+              "matches": [
+                "[desc=\"广告\"][visibleToUser=true]"
               ]
             },
             {
@@ -148,13 +168,13 @@
               "swipeArg": {
                 "start": {
                   "x": "screenWidth/2",
-                  "y": "screenHeight * 0.95"
+                  "y": "screenHeight * 0.88"
                 },
                 "end": {
                   "x": "screenWidth/2",
-                  "y": "screenHeight * 0.35"
+                  "y": "screenHeight * 0.30"
                 },
-                "duration": 250
+                "duration": 300
               },
               "matches": [
                 "TextureView[visibleToUser=true][left=0][top=472][right=2248][bottom=1736][width=2248][height=1264]"
@@ -165,6 +185,7 @@
         {
           "key": 6,
           "name": "实验类-直播播放器与底部箭头上滑",
+          "enable": false,
           "desc": "默认关闭，需手动开启测试。匹配同一双子节点容器中的可见直播播放器子树与位于其下方的无名图片箭头；结构未证实为广告专属，可能误滑。约1秒后尝试上滑，条件仍满足时继续重试，间隔非严格定时；误滑请立即停用。",
           "fastQuery": false,
           "actionDelay": 1000,
