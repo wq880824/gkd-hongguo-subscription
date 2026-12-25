@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v12 (扩文案覆盖+desc广告标识+提速重试+实验组默认关)
+// 红果短剧广告规则 GKD 订阅 v13 (快照全屏TextureView+单规则防双滑+排除剧集UI)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 12,
+  "version": 13,
   "author": "wq880824",
   "supportUri": "https://github.com/wq880824/gkd-hongguo-subscription",
   "apps": [
@@ -120,10 +120,10 @@
         },
         {
           "key": 5,
-          "name": "功能类-短剧页广告上滑持续重试",
-          "desc": "v12: 扩覆盖进入小游戏/立即下载/立即打开/点击重播/向上滑动等文案与desc=广告标识，0.4秒后上滑、1.2秒重试，起滑点0.88避开手势条；保留TextureView规则",
-          "actionDelay": 400,
-          "actionCd": 1200,
+          "name": "功能类-短剧页广告上滑单次触发",
+          "desc": "v13: 快照证实游戏广告文案全在TextureView内绘制、无text/desc节点，新增全屏TextureView(top=0,height>1800)匹配并排除正常剧集UI(h82/apf可见)防误滑；三条规则合并为单规则anyMatches防多规则同时命中双滑；actionCd 1200->3000防翻页过渡期二次触发，触碰屏幕唤醒重评估也不再连滑",
+          "actionDelay": 500,
+          "actionCd": 3000,
           "fastQuery": true,
           "rules": [
             {
@@ -139,47 +139,20 @@
                 },
                 "duration": 300
               },
-              "matches": [
-                "[text*=\"进入小游戏\" || text*=\"进入游戏\" || desc*=\"进入小游戏\" || text*=\"立即下载\" || text*=\"点击下载\" || text*=\"免费下载\" || text*=\"立即打开\" || text*=\"打开应用\" || text*=\"立即体验\" || text*=\"点击重播\" || text*=\"上滑继续\" || desc*=\"上滑继续\" || text*=\"向上滑动\" || desc*=\"向上滑动\" || text*=\"滑动继续\" || text*=\"继续看短剧\" || text*=\"继续观看短剧\" || desc*=\"继续观看短剧\"][visibleToUser=true]"
-              ]
-            },
-            {
-              "action": "swipe",
-              "activityIds": [
-                "com.dragon.read.component.shortvideo.impl.ShortSeriesActivity"
-              ],
-              "swipeArg": {
-                "start": {
-                  "x": "screenWidth/2",
-                  "y": "screenHeight * 0.88"
-                },
-                "end": {
-                  "x": "screenWidth/2",
-                  "y": "screenHeight * 0.30"
-                },
-                "duration": 300
-              },
-              "matches": [
-                "[desc=\"广告\"][visibleToUser=true]"
-              ]
-            },
-            {
-              "action": "swipe",
-              "swipeArg": {
-                "start": {
-                  "x": "screenWidth/2",
-                  "y": "screenHeight * 0.88"
-                },
-                "end": {
-                  "x": "screenWidth/2",
-                  "y": "screenHeight * 0.30"
-                },
-                "duration": 300
-              },
-              "matches": [
+              "anyMatches": [
+                "[text*=\"进入小游戏\" || text*=\"进入游戏\" || desc*=\"进入小游戏\" || text*=\"立即下载\" || text*=\"点击下载\" || text*=\"免费下载\" || text*=\"立即打开\" || text*=\"打开应用\" || text*=\"立即体验\" || text*=\"点击重播\" || text*=\"上滑继续\" || desc*=\"上滑继续\" || text*=\"向上滑动\" || desc*=\"向上滑动\" || text*=\"滑动继续\" || text*=\"继续看短剧\" || text*=\"继续观看短剧\" || desc*=\"继续观看短剧\"][visibleToUser=true]",
+                "[desc=\"广告\"][visibleToUser=true]",
+                "TextureView[visibleToUser=true][left=0][top=0][width>1500][height>1800]",
                 "TextureView[visibleToUser=true][left=0][top=472][right=2248][bottom=1736][width=2248][height=1264]"
+              ],
+              "excludeMatches": [
+                "[vid=\"h82\"][visibleToUser=true]",
+                "[vid=\"apf\"][visibleToUser=true]"
               ]
             }
+          ],
+          "activityIds": [
+            "com.dragon.read.component.shortvideo.impl.ShortSeriesActivity"
           ]
         },
         {
