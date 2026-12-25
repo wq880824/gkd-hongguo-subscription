@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v13 (快照全屏TextureView+单规则防双滑+排除剧集UI)
+// 红果短剧广告规则 GKD 订阅 v14 (滑动起点避开CTA卡片+forcedTime轮询触发)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 13,
+  "version": 14,
   "author": "wq880824",
   "supportUri": "https://github.com/wq880824/gkd-hongguo-subscription",
   "apps": [
@@ -121,27 +121,29 @@
         {
           "key": 5,
           "name": "功能类-短剧页广告上滑单次触发",
-          "desc": "v13: 快照证实游戏广告文案全在TextureView内绘制、无text/desc节点，新增全屏TextureView(top=0,height>1800)匹配并排除正常剧集UI(h82/apf可见)防误滑；三条规则合并为单规则anyMatches防多规则同时命中双滑；actionCd 1200->3000防翻页过渡期二次触发，触碰屏幕唤醒重评估也不再连滑",
+          "desc": "v14: 新快照证实desc=广告与上滑继续观看短剧(aqt)均可见、排除项h82/apf不可见，匹配无问题；漏滑主因是滑动起点0.88落在底部CTA卡片(1703-2197/2480)内被广告触摸层吞掉，且无障碍事件不触发时要等触碰才评估。起点改0.62避开卡片/浮窗，加forcedTime=1000轮询。v13: 快照证实游戏广告文案全在TextureView内绘制、无text/desc节点，新增全屏TextureView(top=0,height>1800)匹配并排除正常剧集UI(h82/apf可见)防误滑；三条规则合并为单规则anyMatches防多规则同时命中双滑；actionCd 1200->3000防翻页过渡期二次触发，触碰屏幕唤醒重评估也不再连滑",
           "actionDelay": 500,
           "actionCd": 3000,
           "fastQuery": true,
           "rules": [
             {
               "action": "swipe",
+              "forcedTime": 1000,
               "swipeArg": {
                 "start": {
                   "x": "screenWidth/2",
-                  "y": "screenHeight * 0.88"
+                  "y": "screenHeight * 0.62"
                 },
                 "end": {
                   "x": "screenWidth/2",
-                  "y": "screenHeight * 0.30"
+                  "y": "screenHeight * 0.28"
                 },
                 "duration": 300
               },
               "anyMatches": [
                 "[text*=\"进入小游戏\" || text*=\"进入游戏\" || desc*=\"进入小游戏\" || text*=\"立即下载\" || text*=\"点击下载\" || text*=\"免费下载\" || text*=\"立即打开\" || text*=\"打开应用\" || text*=\"立即体验\" || text*=\"点击重播\" || text*=\"上滑继续\" || desc*=\"上滑继续\" || text*=\"向上滑动\" || desc*=\"向上滑动\" || text*=\"滑动继续\" || text*=\"继续看短剧\" || text*=\"继续观看短剧\" || desc*=\"继续观看短剧\"][visibleToUser=true]",
                 "[desc=\"广告\"][visibleToUser=true]",
+                "[vid=\"aqt\"][visibleToUser=true]",
                 "TextureView[visibleToUser=true][left=0][top=0][width>1500][height>1800]",
                 "TextureView[visibleToUser=true][left=0][top=472][right=2248][bottom=1736][width=2248][height=1264]"
               ],
