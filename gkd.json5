@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v15 (关fastQuery保TextureView/desc选择器+forcedTime改1小时窗口+起点移出广告覆盖层)
+// 红果短剧广告规则 GKD 订阅 v16 (5快照复盘:选择器全能命中,失败在配置偏离上游;key5拆3规则回上游已验证参数+actionCdKey共享冷却防双滑+补SurfaceView)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 15,
+  "version": 16,
   "author": "wq880824",
   "supportUri": "https://github.com/wq880824/gkd-hongguo-subscription",
   "apps": [
@@ -120,41 +120,67 @@
         },
         {
           "key": 5,
-          "name": "功能类-短剧页广告上滑单次触发",
-          "desc": "v15: 狙击游戏广告快照(339节点)可见层无text/desc/aqt,仅全屏TextureView(0,0,2248,2208)可匹配,h82/apf不可见排除不误伤;v14漏滑三因:1)fastQuery=true时首条件须id/vid/text,TextureView与desc=广告选择器不符合快速查询而漏检,改fastQuery=false全量遍历;2)forcedTime是强制匹配窗口时长非轮询间隔,1000仅1秒,改3600000(1小时);3)起点0.62(1538)落在广告空覆盖层ViewGroup(0,1298,2248,2208)内被互动广告吞手势,起点改0.45(1116)覆盖层上方,终点0.12。保留单规则anyMatches+actionCd3000防双滑",
-          "actionDelay": 500,
-          "actionCd": 3000,
-          "fastQuery": false,
+          "name": "功能类-短剧页广告上滑",
+          "desc": "v16: 5个失败快照(m9-m13,m11=m12重复)复盘:两类广告均已到可上滑阶段(底部上滑继续条可见),v15选择器逐个验证全能命中(m9/m10靠aqt+desc广告,m11/m13靠全屏TextureView),h82/apf均不可见排除未误伤,Activity正确。失败不在匹配,在v13-v15配置偏离上游baidu0013已验证参数(起点0.45/终点0.12/时长300/delay500/cd3000/单规则anyMatches巨型OR)。v16拆3条独立规则回上游参数(0.7->0.3/200ms/delay1000/cd1000),同actionCdKey=5共享冷却防双滑;补SurfaceView全屏(m9/m10实为SurfaceView非TextureView);TextureView/SurfaceView规则保留forcedTime1小时+exclude h82/apf防误滑正片。风险:若手机订阅未真正更新到v15/规则组未启用/社区订阅重复冲突,v16同样不生效,须查GKD订阅版本与日志",
+          "activityIds": [
+            "com.dragon.read.component.shortvideo.impl.ShortSeriesActivity"
+          ],
           "rules": [
             {
               "action": "swipe",
-              "forcedTime": 3600000,
-              "swipeArg": {
-                "start": {
-                  "x": "screenWidth/2",
-                  "y": "screenHeight * 0.45"
-                },
-                "end": {
-                  "x": "screenWidth/2",
-                  "y": "screenHeight * 0.12"
-                },
-                "duration": 300
-              },
-              "anyMatches": [
-                "[text*=\"进入小游戏\" || text*=\"进入游戏\" || desc*=\"进入小游戏\" || text*=\"立即下载\" || text*=\"点击下载\" || text*=\"免费下载\" || text*=\"立即打开\" || text*=\"打开应用\" || text*=\"立即体验\" || text*=\"点击重播\" || text*=\"上滑继续\" || desc*=\"上滑继续\" || text*=\"向上滑动\" || desc*=\"向上滑动\" || text*=\"滑动继续\" || text*=\"继续看短剧\" || text*=\"继续观看短剧\" || desc*=\"继续观看短剧\"][visibleToUser=true]",
-                "[desc=\"广告\"][visibleToUser=true]",
-                "[vid=\"aqt\"][visibleToUser=true]",
-                "TextureView[visibleToUser=true][left=0][top=0][width>1500][height>1800]",
-                "TextureView[visibleToUser=true][left=0][top=472][right=2248][bottom=1736][width=2248][height=1264]"
+            "swipeArg": {
+              "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
+              "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
+              "duration": 200
+            },
+              "matches": [
+                "[text^=\"上滑继续\"][visibleToUser=true]"
               ],
+              "fastQuery": true,
+              "actionDelay": 1000,
+              "actionCd": 1000,
+              "actionCdKey": 5
+            },
+            {
+              "action": "swipe",
+            "swipeArg": {
+              "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
+              "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
+              "duration": 200
+            },
+              "matches": [
+                "[desc=\"广告\"][visibleToUser=true]"
+              ],
+              "fastQuery": false,
+              "actionDelay": 1000,
+              "actionCd": 1000,
+              "actionCdKey": 5,
+              "excludeMatches": [
+                "[vid=\"h82\"][visibleToUser=true]",
+                "[vid=\"apf\"][visibleToUser=true]"
+              ]
+            },
+            {
+              "action": "swipe",
+            "swipeArg": {
+              "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
+              "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
+              "duration": 200
+            },
+              "anyMatches": [
+                "TextureView[visibleToUser=true][left=0][top=0][width>1500][height>1800]",
+                "SurfaceView[visibleToUser=true][left=0][top=0][width>1500][height>1800]"
+              ],
+              "fastQuery": false,
+              "forcedTime": 3600000,
+              "actionDelay": 1000,
+              "actionCd": 1000,
+              "actionCdKey": 5,
               "excludeMatches": [
                 "[vid=\"h82\"][visibleToUser=true]",
                 "[vid=\"apf\"][visibleToUser=true]"
               ]
             }
-          ],
-          "activityIds": [
-            "com.dragon.read.component.shortvideo.impl.ShortSeriesActivity"
           ]
         },
         {
