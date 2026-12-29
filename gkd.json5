@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v16 (5快照复盘:选择器全能命中,失败在配置偏离上游;key5拆3规则回上游已验证参数+actionCdKey共享冷却防双滑+补SurfaceView)
+// 红果短剧广告规则 GKD 订阅 v17 (采纳 Lin-arm 社区订阅现行已验证方案:补[选集/合集不可见时每5秒上滑]规则治无提示广告;退役TextureView/SurfaceView路线)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 16,
+  "version": 17,
   "author": "wq880824",
   "supportUri": "https://github.com/wq880824/gkd-hongguo-subscription",
   "apps": [
@@ -121,58 +121,69 @@
         {
           "key": 5,
           "name": "功能类-短剧页广告上滑",
-          "desc": "v16: 5个失败快照(m9-m13,m11=m12重复)复盘:两类广告均已到可上滑阶段(底部上滑继续条可见),v15选择器逐个验证全能命中(m9/m10靠aqt+desc广告,m11/m13靠全屏TextureView),h82/apf均不可见排除未误伤,Activity正确。失败不在匹配,在v13-v15配置偏离上游baidu0013已验证参数(起点0.45/终点0.12/时长300/delay500/cd3000/单规则anyMatches巨型OR)。v16拆3条独立规则回上游参数(0.7->0.3/200ms/delay1000/cd1000),同actionCdKey=5共享冷却防双滑;补SurfaceView全屏(m9/m10实为SurfaceView非TextureView);TextureView/SurfaceView规则保留forcedTime1小时+exclude h82/apf防误滑正片。风险:若手机订阅未真正更新到v15/规则组未启用/社区订阅重复冲突,v16同样不生效,须查GKD订阅版本与日志",
+          "desc": "v17: 对照 Lin-arm 社区订阅现行红果组(快照 32430183/32429827 等,比 v16 的 m9-m13 更新):v16 三条规则只覆盖[有上滑提示]的广告,无提示的倒计时/直播型插播只能靠 TextureView/SurfaceView 全屏规则兜底,命中不稳是[老是不工作]主因。v17 改走上游已验证双规则:①[上滑继续观看短剧]出现即滑(并保留 v16 前缀匹配兜底文案变体);②[选集/合集]节点存在但不可见=正处广告/直播插播,每5秒上滑1次,excludeMatches 三条防误滑正片(选集/剧评可见、剧备字/全屏观看、电量百分比)。保留 v16 的 desc=广告 规则(m9-m13 快照验证)。退役 TextureView/SurfaceView 全屏规则:上游已弃用,且 forcedTime 1 小时有正片误滑风险。activityIds 补横屏全屏页与主页。四条规则共享 actionCdKey=5 防双滑。",
+          "fastQuery": true,
           "activityIds": [
-            "com.dragon.read.component.shortvideo.impl.ShortSeriesActivity"
+            "com.dragon.read.component.shortvideo.impl.ShortSeriesActivity",
+            "com.dragon.read.component.shortvideo.impl.fullscreen.ShortSeriesLandActivity",
+            "com.dragon.read.pages.main.MainFragmentActivity"
           ],
           "rules": [
             {
               "action": "swipe",
-            "swipeArg": {
-              "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
-              "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
-              "duration": 200
-            },
+              "swipeArg": {
+                "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
+                "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
+                "duration": 200
+              },
               "matches": [
                 "[text^=\"上滑继续\"][visibleToUser=true]"
               ],
               "fastQuery": true,
               "actionDelay": 1000,
               "actionCd": 1000,
-              "actionCdKey": 5
-            },
-            {
-              "action": "swipe",
-            "swipeArg": {
-              "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
-              "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
-              "duration": 200
-            },
-              "matches": [
-                "[desc=\"广告\"][visibleToUser=true]"
-              ],
-              "fastQuery": false,
-              "actionDelay": 1000,
-              "actionCd": 1000,
               "actionCdKey": 5,
-              "excludeMatches": [
-                "[vid=\"h82\"][visibleToUser=true]",
-                "[vid=\"apf\"][visibleToUser=true]"
+              "snapshotUrls": [
+                "https://i.gkd.li/i/32430183"
               ]
             },
             {
               "action": "swipe",
-            "swipeArg": {
-              "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
-              "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
-              "duration": 200
+              "swipeArg": {
+                "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
+                "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
+                "duration": 200
+              },
+              "matches": [
+                "[text=\"选集\" || text^=\"合集\"][visibleToUser=false]"
+              ],
+              "excludeMatches": [
+                "[text=\"选集\" || text*=\"剧评\"][visibleToUser=true]",
+                "[text*=\"剧备字\" || text=\"全屏观看\"][height>0]",
+                "TextView[text$=\"%\"][text.length<5][height>-50 && height<1]"
+              ],
+              "fastQuery": true,
+              "actionDelay": 1000,
+              "actionCd": 4000,
+              "actionCdKey": 5,
+              "snapshotUrls": [
+                "https://i.gkd.li/i/32429827",
+                "https://i.gkd.li/i/32429877",
+                "https://i.gkd.li/i/32429830",
+                "https://i.gkd.li/i/36506834"
+              ]
             },
-              "anyMatches": [
-                "TextureView[visibleToUser=true][left=0][top=0][width>1500][height>1800]",
-                "SurfaceView[visibleToUser=true][left=0][top=0][width>1500][height>1800]"
+            {
+              "action": "swipe",
+              "swipeArg": {
+                "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
+                "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
+                "duration": 200
+              },
+              "matches": [
+                "[desc=\"广告\"][visibleToUser=true]"
               ],
               "fastQuery": false,
-              "forcedTime": 3600000,
               "actionDelay": 1000,
               "actionCd": 1000,
               "actionCdKey": 5,
