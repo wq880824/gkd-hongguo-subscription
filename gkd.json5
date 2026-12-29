@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v17 (采纳 Lin-arm 社区订阅现行已验证方案:补[选集/合集不可见时每5秒上滑]规则治无提示广告;退役TextureView/SurfaceView路线)
+// 红果短剧广告规则 GKD 订阅 v18 (治连续上滑2-3次:删desc广告规则+共享冷却拉宽+无提示规则延时)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 17,
+  "version": 18,
   "author": "wq880824",
   "supportUri": "https://github.com/wq880824/gkd-hongguo-subscription",
   "apps": [
@@ -121,7 +121,7 @@
         {
           "key": 5,
           "name": "功能类-短剧页广告上滑",
-          "desc": "v17: 对照 Lin-arm 社区订阅现行红果组(快照 32430183/32429827 等,比 v16 的 m9-m13 更新):v16 三条规则只覆盖[有上滑提示]的广告,无提示的倒计时/直播型插播只能靠 TextureView/SurfaceView 全屏规则兜底,命中不稳是[老是不工作]主因。v17 改走上游已验证双规则:①[上滑继续观看短剧]出现即滑(并保留 v16 前缀匹配兜底文案变体);②[选集/合集]节点存在但不可见=正处广告/直播插播,每5秒上滑1次,excludeMatches 三条防误滑正片(选集/剧评可见、剧备字/全屏观看、电量百分比)。保留 v16 的 desc=广告 规则(m9-m13 快照验证)。退役 TextureView/SurfaceView 全屏规则:上游已弃用,且 forcedTime 1 小时有正片误滑风险。activityIds 补横屏全屏页与主页。四条规则共享 actionCdKey=5 防双滑。",
+          "desc": "v18: 用户实测 v17 一条广告连续上滑 2-3 次。机理:三条规则各自独立触发,共享冷却只保证间隔 1 秒、不是互斥——倒计时阶段[无提示规则]滑一次、提示出现[提示规则]滑一次、跳过后 desc 广告标记残留[desc 规则]再滑一次。v18 三处收口:①删除 desc=广告 规则(其广告型已被无提示规则覆盖,m9/m10 当年也有上滑提示条,提示规则可管);②共享冷却拉宽:提示规则 actionCd 1000→2500、无提示规则 4000→5000,任意两次上滑至少隔 2.5 秒;③无提示规则 actionDelay 1000→3000,让短倒计时先由提示规则一次解决,长广告才轮到它每 5 秒试滑。目标:普通广告只滑 1 次。",
           "fastQuery": true,
           "activityIds": [
             "com.dragon.read.component.shortvideo.impl.ShortSeriesActivity",
@@ -141,7 +141,7 @@
               ],
               "fastQuery": true,
               "actionDelay": 1000,
-              "actionCd": 1000,
+              "actionCd": 2500,
               "actionCdKey": 5,
               "snapshotUrls": [
                 "https://i.gkd.li/i/32430183"
@@ -163,33 +163,14 @@
                 "TextView[text$=\"%\"][text.length<5][height>-50 && height<1]"
               ],
               "fastQuery": true,
-              "actionDelay": 1000,
-              "actionCd": 4000,
+              "actionDelay": 3000,
+              "actionCd": 5000,
               "actionCdKey": 5,
               "snapshotUrls": [
                 "https://i.gkd.li/i/32429827",
                 "https://i.gkd.li/i/32429877",
                 "https://i.gkd.li/i/32429830",
                 "https://i.gkd.li/i/36506834"
-              ]
-            },
-            {
-              "action": "swipe",
-              "swipeArg": {
-                "start": { "x": "screenWidth/2", "y": "screenHeight * 0.7" },
-                "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
-                "duration": 200
-              },
-              "matches": [
-                "[desc=\"广告\"][visibleToUser=true]"
-              ],
-              "fastQuery": false,
-              "actionDelay": 1000,
-              "actionCd": 1000,
-              "actionCdKey": 5,
-              "excludeMatches": [
-                "[vid=\"h82\"][visibleToUser=true]",
-                "[vid=\"apf\"][visibleToUser=true]"
               ]
             }
           ]
