@@ -1,8 +1,8 @@
-// 红果短剧广告规则 GKD 订阅 v18 (治连续上滑2-3次:删desc广告规则+共享冷却拉宽+无提示规则延时)
+// 红果短剧广告规则 GKD 订阅 v19 (止血:关无提示规则+短剧页组15秒内最多滑1次,治正常视频/暂停误滑连滑)
 {
   "id": 20261220,
   "name": "红果短剧广告规则",
-  "version": 18,
+  "version": 19,
   "author": "wq880824",
   "supportUri": "https://github.com/wq880824/gkd-hongguo-subscription",
   "apps": [
@@ -121,8 +121,10 @@
         {
           "key": 5,
           "name": "功能类-短剧页广告上滑",
-          "desc": "v18: 用户实测 v17 一条广告连续上滑 2-3 次。机理:三条规则各自独立触发,共享冷却只保证间隔 1 秒、不是互斥——倒计时阶段[无提示规则]滑一次、提示出现[提示规则]滑一次、跳过后 desc 广告标记残留[desc 规则]再滑一次。v18 三处收口:①删除 desc=广告 规则(其广告型已被无提示规则覆盖,m9/m10 当年也有上滑提示条,提示规则可管);②共享冷却拉宽:提示规则 actionCd 1000→2500、无提示规则 4000→5000,任意两次上滑至少隔 2.5 秒;③无提示规则 actionDelay 1000→3000,让短倒计时先由提示规则一次解决,长广告才轮到它每 5 秒试滑。目标:普通广告只滑 1 次。",
+          "desc": "v19 止血: 用户实测 v18 在正常看视频、暂停时也会突然连续上滑 3 次。定位:无提示规则靠[选集节点不可见]反推广告,无正向广告证据——正常播放控制条隐藏、暂停时选集同样不可见,被误判;且全组无次数上限,只有共享冷却≥2.5 秒,页面状态不变就反复触发。v19 两处收口:①停用无提示规则(enable=false),只保留需可见[上滑继续]提示的正向规则;②全组加 actionMaximum=1 + matchTime=15000,任意 15 秒窗口内最多上滑 1 次,杜绝连滑。代价:无提示字广告需手动滑。待抓到正常播放页快照、给无提示规则补正向广告标志并验准后再恢复它。",
           "fastQuery": true,
+          "actionMaximum": 1,
+          "matchTime": 15000,
           "activityIds": [
             "com.dragon.read.component.shortvideo.impl.ShortSeriesActivity",
             "com.dragon.read.component.shortvideo.impl.fullscreen.ShortSeriesLandActivity",
@@ -154,6 +156,7 @@
                 "end": { "x": "screenWidth/2", "y": "screenHeight * 0.3" },
                 "duration": 200
               },
+              "enable": false,
               "matches": [
                 "[text=\"选集\" || text^=\"合集\"][visibleToUser=false]"
               ],
